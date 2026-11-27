@@ -32,11 +32,20 @@ worker:
     existingSecret: ""
     proxyUrl: ""
     timeout: ""
+  environments:
+    # Whether environments and assets are also managed through /api/environments and /api/assets, on top of
+    # monitoredEnvironments: called by a process next to the worker (e.g. one of the sidecars, listing the namespaces of its
+    # cluster). Requires an image supporting it.
+    api: false
 
 serviceAccount:
   create: false
   annotations: {}
   name: ""
+
+# Additional containers of the pod, next to Wombat and its dependencies, e.g. one managing the environments of a worker
+# through http://localhost:8080/api/environments and /api/assets (worker.environments.api: true). They share the pod's ServiceAccount.
+sidecars: []
 
 podAnnotations: {}
 podLabels: {}
