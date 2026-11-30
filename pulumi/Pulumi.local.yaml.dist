@@ -3,7 +3,7 @@ config:
     namespace: my-namespace
     environment: local
     container:
-      imageVersion: 0.27.0
+      imageVersion: 0.29.0
       # optional pull secret, to be removed once images move to a public registry:
       #   pulumi config set --secret --path 'service.container.pullSecret.serviceAccount' <gcr-service-account-json>
       #pullSecret:
@@ -110,8 +110,11 @@ config:
     #      assets:
     #        - type: tech.illuin.wombat-module.kubernetes-api
     #          id: my-cluster
-    #          kubeconfig-key: kubeconfig-my-cluster  # a key of secrets.provisioned
-    #          namespace: my-namespace
+    #          auth:
+    #            type: kubeconfig
+    #            key: kubeconfig-my-cluster  # a key of secrets.provisioned
+    #          namespaces:
+    #            - my-namespace
     #          profile:
     #            provider: aws
     #            instance-type: c5a.4xlarge

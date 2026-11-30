@@ -10,7 +10,7 @@ export enum SecretWriteMode {
 }
 
 /**
- * The secret backends the app resolves secret keys from (e.g. a `kubernetes-api` asset's `kubeconfigKey`). Each one is
+ * The secret backends the app resolves secret keys from (e.g. a `kubernetes-api` asset's `auth.key`). Each one is
  * optional. See https://github.com/illuin-tech/wombat/blob/master/doc/secret-management.md
  */
 export interface SecretsConfig {
