@@ -4,7 +4,7 @@
 environment: local
 
 image:
-  tag: "0.29.0"
+  tag: "0.30.0"
 
 # Sidecar dependencies for emissions calculations
 dependencies:
