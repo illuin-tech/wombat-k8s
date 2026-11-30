@@ -51,6 +51,7 @@ The following table lists the configurable parameters of the Wombat chart and th
 | `serviceAccount.create` | Whether to create a ServiceAccount | `false` |
 | `serviceAccount.annotations` | Annotations for the ServiceAccount | `{}` |
 | `serviceAccount.name` | Name of the ServiceAccount to use | `""` |
+| `sidecars` | Additional containers of the pod, next to Wombat and its dependencies, sharing its ServiceAccount (e.g. one declaring the environments of a worker) | `[]` |
 | `resources.limits.cpu` | CPU resource limit for Wombat container | `1000m` |
 | `resources.limits.memory` | Memory resource limit for Wombat container | `1024Mi` |
 | `resources.requests.cpu` | CPU resource request for Wombat container | `200m` |
@@ -69,6 +70,7 @@ The following table lists the configurable parameters of the Wombat chart and th
 | `worker.aggregator.existingSecret` | Existing Secret containing the aggregator API key under `api-key` | `""` |
 | `worker.aggregator.proxyUrl` | Optional HTTP proxy to reach the aggregator through | `""` |
 | `worker.aggregator.timeout` | Optional connect and read timeout of each request to the aggregator (e.g. `30s`) | `""` |
+| `worker.environments.api` | Whether environments and assets are also managed at runtime through `http://localhost:8080/api/environments` and `/api/assets`, e.g. by one of the `sidecars`, on top of `monitoredEnvironments`. See [environments managed through the API](https://github.com/illuin-tech/wombat/blob/master/doc/distributed.md#environments-managed-through-the-api) | `false` |
 
 Each release deploys a single instance: a distributed setup is one `aggregator` release plus one `worker` release next to each environment the aggregator cannot reach. A worker writes no metric to its own database, so it requires `persistence.type: SQLITE_TRANSIENT`. See the [Wombat distributed setup documentation](https://github.com/illuin-tech/wombat/blob/master/doc/distributed.md) for details.
 
@@ -322,7 +324,7 @@ The app keeps a resolved secret in memory for `secrets.cache.ttl` (its default: 
 |-----------|-------------|---------|
 | `monitoredEnvironments.environments` | Map of the environments to provision, and their assets | `{}` (none) |
 
-Each environment holds a list of `assets`. An asset has a `type` and an `id`, and the properties of its module, as documented in [the `wombat-core` modules](https://github.com/illuin-tech/wombat-core/tree/master/doc/module). Write them in kebab-case, exactly as in the app's environments file (e.g. `instance-type`, not `instanceType`): the app drops the keys it doesn't know. A `tech.illuin.wombat-module.kubernetes-api` asset names its kubeconfig in `auth.key`, a key of `secrets.provisioned`. See the commented sample in `values-local.yaml.dist`.
+Each environment holds a list of `assets`. An asset has a `type` and an `id`, and the properties of its module, as documented in [the `wombat-core` modules](https://github.com/illuin-tech/wombat-core/tree/master/doc/module). Write them in kebab-case, exactly as in the app's environments file (e.g. `instance-type`, not `instanceType`): the app drops the keys it doesn't know. A `tech.illuin.wombat-module.kubernetes-api` asset names its kubeconfig in `auth.key` (`auth.type: kubeconfig`), a key of `secrets.provisioned`. See the commented sample in `values-local.yaml.dist`.
 
 ### Node Placement & Scheduling
 

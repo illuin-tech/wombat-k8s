@@ -38,6 +38,14 @@ export interface Worker extends NodeModeProfileBase {
         proxyUrl?: pulumi.Input<string>;
         timeout?: pulumi.Input<string>;
     };
+    environments?: {
+        /*
+         * Whether environments and assets are also managed through /api/environments and /api/assets, on top of
+         * monitoredEnvironments: called by a process next to the worker, e.g. a sidecar listing the namespaces of its
+         * cluster. false by default. Requires an image supporting it.
+         */
+        api?: boolean;
+    };
 }
 
 export type NodeModeProfile = Standalone | Aggregator | Worker;
