@@ -248,7 +248,7 @@ settings, such as a `proxy-url`, through `configOverrides.wombat.module.settings
 | `secrets.cache.ttl` | How long a resolved secret is kept in memory (the app's default: `10m`), `0` disables the cache | `""` |
 | `configOverrides` | Arbitrary YAML map merged directly into `application.yaml` | `{}` |
 
-`secrets` holds the secret backends the app resolves secret keys from. An asset references its credentials by key, such as a `tech.illuin.wombat-module.kubernetes-api` asset's `kubeconfig-key`. Each backend is optional. The app looks a key up in the writer first, if any, then Vault, then the files, as described in [secret management](https://github.com/illuin-tech/wombat/blob/master/doc/secret-management.md). The chart supports files, Vault and the database; not the app's keystore or environment resolvers.
+`secrets` holds the secret backends the app resolves secret keys from. An asset references its credentials by key, such as a `tech.illuin.wombat-module.kubernetes-api` asset's `auth.key`. Each backend is optional. The app looks a key up in the writer first, if any, then Vault, then the files, as described in [secret management](https://github.com/illuin-tech/wombat/blob/master/doc/secret-management.md). The chart supports files, Vault and the database; not the app's keystore or environment resolvers.
 
 #### Files
 
@@ -256,7 +256,7 @@ settings, such as a `proxy-url`, through `configOverrides.wombat.module.settings
 
 `secrets.existingSecrets` adds Secrets created outside the chart, e.g. by the External Secrets Operator or Sealed Secrets, to the same directory. Each of their keys becomes a secret, so name the keys in the app's key format: the chart cannot check them. Don't use a key twice across these Secrets and `secrets.provisioned`. A Secret updated in place reaches the app within the kubelet's sync period, plus the cache TTL.
 
-Kubeconfigs are provisioned secrets too. An asset, provisioned or created in the app, names its kubeconfig in `kubeconfig-key`. The kubeconfig must inline its certificates and keys (`certificate-authority-data`, `client-certificate-data`, `client-key-data`): the app reads it in memory, with no file to resolve a relative path against.
+Kubeconfigs are provisioned secrets too. An asset, provisioned or created in the app, names its kubeconfig in `auth.key`, with `auth.type: kubeconfig`. The kubeconfig must inline its certificates and keys (`certificate-authority-data`, `client-certificate-data`, `client-key-data`): the app reads it in memory, with no file to resolve a relative path against.
 
 ```bash
 helm install wombat oci://registry-1.docker.io/illuin/wombat-chart --version <version> -f my-values.yaml \
@@ -322,7 +322,7 @@ The app keeps a resolved secret in memory for `secrets.cache.ttl` (its default: 
 |-----------|-------------|---------|
 | `monitoredEnvironments.environments` | Map of the environments to provision, and their assets | `{}` (none) |
 
-Each environment holds a list of `assets`. An asset has a `type` and an `id`, and the properties of its module, as documented in [the `wombat-core` modules](https://github.com/illuin-tech/wombat-core/tree/master/doc/module). Write them in kebab-case, exactly as in the app's environments file (e.g. `instance-type`, not `instanceType`): the app drops the keys it doesn't know. A `tech.illuin.wombat-module.kubernetes-api` asset names its kubeconfig in `kubeconfig-key`, a key of `secrets.provisioned`. See the commented sample in `values-local.yaml.dist`.
+Each environment holds a list of `assets`. An asset has a `type` and an `id`, and the properties of its module, as documented in [the `wombat-core` modules](https://github.com/illuin-tech/wombat-core/tree/master/doc/module). Write them in kebab-case, exactly as in the app's environments file (e.g. `instance-type`, not `instanceType`): the app drops the keys it doesn't know. A `tech.illuin.wombat-module.kubernetes-api` asset names its kubeconfig in `auth.key`, a key of `secrets.provisioned`. See the commented sample in `values-local.yaml.dist`.
 
 ### Node Placement & Scheduling
 

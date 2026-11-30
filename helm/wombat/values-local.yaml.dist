@@ -4,7 +4,7 @@
 environment: local
 
 image:
-  tag: "0.27.0"
+  tag: "0.29.0"
 
 # Sidecar dependencies for emissions calculations
 dependencies:
@@ -97,8 +97,11 @@ compaction:
 #      assets:
 #        - type: tech.illuin.wombat-module.kubernetes-api
 #          id: my-cluster
-#          kubeconfig-key: kubeconfig-my-cluster  # a key of secrets.provisioned
-#          namespace: my-namespace
+#          auth:
+#            type: kubeconfig
+#            key: kubeconfig-my-cluster  # a key of secrets.provisioned
+#          namespaces:
+#            - my-namespace
 #          profile:
 #            provider: aws
 #            instance-type: c5a.4xlarge

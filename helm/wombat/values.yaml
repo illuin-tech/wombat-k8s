@@ -203,7 +203,7 @@ extensions:
   storageClassName: ""
   size: 1Gi
 
-# The secret backends the app resolves secret keys from, such as a kubernetes-api asset's kubeconfig-key. Each one is
+# The secret backends the app resolves secret keys from, such as a kubernetes-api asset's auth.key. Each one is
 # optional. See https://github.com/illuin-tech/wombat/blob/master/doc/secret-management.md
 secrets:
   # Secrets set with the deployment, by key. They are mounted under /secrets as the app's directory secret resolver, a
@@ -261,8 +261,11 @@ monitoredEnvironments:
   #   assets:
   #     - type: tech.illuin.wombat-module.kubernetes-api
   #       id: my-cluster
-  #       kubeconfig-key: kubeconfig-my-cluster  # a key of secrets.provisioned, or of any other secret backend
-  #       namespace: my-namespace
+  #       auth:
+  #         type: kubeconfig
+  #         key: kubeconfig-my-cluster  # a key of secrets.provisioned, or of any other secret backend
+  #       namespaces:
+  #         - my-namespace
   #       profile:
   #         provider: aws
   #         instance-type: c5a.4xlarge
