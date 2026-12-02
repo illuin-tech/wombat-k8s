@@ -197,13 +197,13 @@ security:
 | `dependencies.boaviztapi.type` | `CONTAINER` (deploy sidecar) or `EXTERNAL` (use remote API) | `CONTAINER` |
 | `dependencies.boaviztapi.endpoint` | Remote endpoint URI if `type: EXTERNAL` | `""` |
 | `dependencies.boaviztapi.image.repository` | Sidecar container image repository | `ghcr.io/boavizta/boaviztapi` |
-| `dependencies.boaviztapi.image.tag` | Sidecar container image tag | `2.4.1` |
+| `dependencies.boaviztapi.image.tag` | Sidecar container image tag | `2.6.0` |
 | `dependencies.boaviztapi.port` | Sidecar container listening port | `5001` |
 | `dependencies.boaviztapi.resources` | Resource limits and requests for BoaviztAPI sidecar | Limits: 500m / 512Mi |
 | `dependencies.ecologits.type` | `CONTAINER` (deploy sidecar) or `EXTERNAL` (use remote API) | `CONTAINER` |
 | `dependencies.ecologits.endpoint` | Remote endpoint URI if `type: EXTERNAL` | `""` |
 | `dependencies.ecologits.image.repository` | Sidecar container image repository | `ghcr.io/mlco2/ecologits-api` |
-| `dependencies.ecologits.image.tag` | Sidecar container image tag | `0.0.2` |
+| `dependencies.ecologits.image.tag` | Sidecar container image tag | `0.0.3` |
 | `dependencies.ecologits.port` | Sidecar container listening port | `5002` |
 | `dependencies.ecologits.resources` | Resource limits and requests for Ecologits sidecar | Limits: 500m / 512Mi |
 

@@ -190,8 +190,8 @@ Mount user-provided extension JARs into the container (default mount path `/exte
 
 Wombat can use either container sidecars or external endpoints for BoaviztAPI and Ecologits:
 
-* `dependencies.boaviztapi`: `CONTAINER` (defaults to sidecar with BoaviztAPI `2.4.1`) or `EXTERNAL` with `endpoint`.
-* `dependencies.ecologits`: `CONTAINER` (defaults to sidecar with Ecologits `0.0.2`) or `EXTERNAL` with `endpoint`.
+* `dependencies.boaviztapi`: `CONTAINER` (defaults to sidecar with BoaviztAPI `2.6.0`) or `EXTERNAL` with `endpoint`.
+* `dependencies.ecologits`: `CONTAINER` (defaults to sidecar with Ecologits `0.0.3`) or `EXTERNAL` with `endpoint`.
 
 These are automatically mapped to the `uri` settings of the Boavizta and Ecologits modules in the container configuration,
 `wombat.module.settings."tech.illuin.wombat-module.boavizta".uri` and its Ecologits equivalent. Give the modules other

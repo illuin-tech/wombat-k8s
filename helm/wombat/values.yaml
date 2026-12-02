@@ -132,7 +132,7 @@ dependencies:
     endpoint: ""
     image:
       repository: ghcr.io/boavizta/boaviztapi
-      tag: "2.4.1"
+      tag: "2.6.0"
       pullPolicy: IfNotPresent
     port: 5001
     resources:
@@ -147,7 +147,7 @@ dependencies:
     endpoint: ""
     image:
       repository: ghcr.io/mlco2/ecologits-api
-      tag: "0.0.2"
+      tag: "0.0.3"
       pullPolicy: IfNotPresent
     port: 5002
     resources:

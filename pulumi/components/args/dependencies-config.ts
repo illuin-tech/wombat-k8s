@@ -46,7 +46,7 @@ export function createDependencyContainers(depConfig: WombatDependencyConfig): k
         const containerConfig: ContainerDependency = depConfig.boaviztapi as ContainerDependency;
         containers.push({
             name: "boaviztapi",
-            image: computeImageName(containerConfig, "ghcr.io/boavizta/boaviztapi", "2.4.1"),
+            image: computeImageName(containerConfig, "ghcr.io/boavizta/boaviztapi", "2.6.0"),
             ports: [{ containerPort: BOAVIZTAPI_PORT, name: "boaviztapi" }],
             args: [
                 "uvicorn", "boaviztapi.main:app",
@@ -59,7 +59,7 @@ export function createDependencyContainers(depConfig: WombatDependencyConfig): k
         const containerConfig: ContainerDependency = depConfig.ecologits as ContainerDependency;
         containers.push({
             name: "ecologits",
-            image: computeImageName(containerConfig, "ghcr.io/mlco2/ecologits-api", "0.0.2"),
+            image: computeImageName(containerConfig, "ghcr.io/mlco2/ecologits-api", "0.0.3"),
             ports: [{ containerPort: ECOLOGITS_PORT, name: "ecologits" }],
             args: [
                 "/app/.venv/bin/fastapi",
