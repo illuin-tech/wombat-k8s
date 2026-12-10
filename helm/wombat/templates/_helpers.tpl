@@ -190,3 +190,77 @@ Returns YAML: pipe it into fromYaml.
 {{- end }}
 {{- toYaml $kebab }}
 {{- end }}
+
+{{/*
+How Wombat runs a dependency and reaches it, as Pulumi's DEPENDENCIES. Returns YAML: pipe it into fromYaml.
+*/}}
+{{- define "wombat.dependencySpecs" -}}
+boaviztapi:
+  module: tech.illuin.wombat-module.boavizta
+  port: 5001
+  path: /v1/
+  args: ["uvicorn", "boaviztapi.main:app", "--host", "0.0.0.0", "--port", "5001"]
+  # Rounds to 1% of its min-max spread instead of 10%: Wombat prorates the lifespan's rounded impacts to every slot
+  env:
+    - name: BOAVIZTA_UNCERTAINTY
+      value: "1"
+    - name: BOAVIZTA_MAX_SIG_FIG
+      value: "6"
+ecologits:
+  module: tech.illuin.wombat-module.ecologits
+  port: 5002
+  path: /
+  args: ["/app/.venv/bin/fastapi", "run", "app/main.py", "--port", "5002", "--host", "0.0.0.0"]
+{{- end }}
+
+{{/*
+The Deployment and Service of a dependency of type DEPLOYMENT. Takes (dict "root" $ "name" <dependency>).
+*/}}
+{{- define "wombat.dependencyFullname" -}}
+{{- printf "%s-%s" (include "wombat.fullname" .root) .name | trunc 63 | trimSuffix "-" }}
+{{- end }}
+
+{{/*
+Named after the dependency, so Wombat's selectors leave its pods out
+*/}}
+{{- define "wombat.dependencySelectorLabels" -}}
+app.kubernetes.io/name: {{ .name }}
+app.kubernetes.io/instance: {{ .root.Release.Name }}
+{{- end }}
+
+{{- define "wombat.dependencyLabels" -}}
+helm.sh/chart: {{ include "wombat.chart" .root }}
+{{ include "wombat.dependencySelectorLabels" . }}
+app.kubernetes.io/managed-by: {{ .root.Release.Service }}
+{{- end }}
+
+{{- define "wombat.dependencyContainer" -}}
+{{- $spec := index (include "wombat.dependencySpecs" . | fromYaml) .name }}
+{{- $dependency := index .root.Values.dependencies .name -}}
+- name: {{ .name }}
+  image: "{{ $dependency.image.repository }}:{{ $dependency.image.tag }}"
+  imagePullPolicy: {{ $dependency.image.pullPolicy | default "IfNotPresent" }}
+  ports:
+    - name: {{ .name }}
+      containerPort: {{ $spec.port }}
+      protocol: TCP
+  args:
+    {{- toYaml $spec.args | nindent 4 }}
+  {{- with $spec.env }}
+  env:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  resources:
+    {{- toYaml $dependency.resources | nindent 4 }}
+{{- end }}
+
+{{/*
+The dependencies of type CONTAINER, as sidecars of Wombat
+*/}}
+{{- define "wombat.dependencySidecars" -}}
+{{- range $name, $_ := include "wombat.dependencySpecs" . | fromYaml }}
+{{- if eq (index $.Values.dependencies $name).type "CONTAINER" }}
+{{ include "wombat.dependencyContainer" (dict "root" $ "name" $name) }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -125,11 +125,13 @@ persistence:
       keyPrefix: ""
       existingSecret: ""
 
-# Sidecar or external dependencies for emissions calculation
+# Dependencies for emissions calculation: a sidecar of Wombat (CONTAINER), its own Deployment and Service (DEPLOYMENT), or an external endpoint (EXTERNAL)
 dependencies:
   boaviztapi:
-    type: CONTAINER # CONTAINER or EXTERNAL
+    type: CONTAINER # CONTAINER, DEPLOYMENT or EXTERNAL
     endpoint: ""
+    # Pods of its Deployment, with type DEPLOYMENT
+    replicas: 1
     image:
       repository: ghcr.io/boavizta/boaviztapi
       tag: "2.6.0"
@@ -143,8 +145,10 @@ dependencies:
         cpu: 100m
         memory: 256Mi
   ecologits:
-    type: CONTAINER # CONTAINER or EXTERNAL
+    type: CONTAINER # CONTAINER, DEPLOYMENT or EXTERNAL
     endpoint: ""
+    # Pods of its Deployment, with type DEPLOYMENT
+    replicas: 1
     image:
       repository: ghcr.io/mlco2/ecologits-api
       tag: "0.0.3"

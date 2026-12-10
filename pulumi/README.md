@@ -188,12 +188,16 @@ Mount user-provided extension JARs into the container (default mount path `/exte
 
 ### Dependencies & Connectors
 
-Wombat can use either container sidecars or external endpoints for BoaviztAPI and Ecologits:
+Wombat runs BoaviztAPI and Ecologits as sidecars, as their own Deployments, or reaches them at external endpoints:
 
-* `dependencies.boaviztapi`: `CONTAINER` (defaults to sidecar with BoaviztAPI `2.6.0`) or `EXTERNAL` with `endpoint`.
-* `dependencies.ecologits`: `CONTAINER` (defaults to sidecar with Ecologits `0.0.3`) or `EXTERNAL` with `endpoint`.
+* `dependencies.boaviztapi`: `CONTAINER` (sidecar with BoaviztAPI `2.6.0`), `DEPLOYMENT` (the same image in its own
+  Deployment and Service) or `EXTERNAL` with `endpoint`.
+* `dependencies.ecologits`: `CONTAINER` (sidecar with Ecologits `0.0.3`), `DEPLOYMENT` or `EXTERNAL` with `endpoint`.
+* `CONTAINER` and `DEPLOYMENT` take an optional `imageOverride`, `tagOverride` and `resources` (K8S `limits` and
+  `requests`, none by default). `DEPLOYMENT` takes `replicas` (`1` by
+  default), and its Service is `wombat-service-<dependency>-<environment>`, e.g. for an `HorizontalPodAutoscaler`.
 
-The BoaviztAPI sidecar rounds its figures to 1% of their uncertainty range (`BOAVIZTA_UNCERTAINTY=1`,
+The BoaviztAPI container, sidecar or Deployment, rounds its figures to 1% of their uncertainty range (`BOAVIZTA_UNCERTAINTY=1`,
 `BOAVIZTA_MAX_SIG_FIG=6`) instead of its default 10%: set the same on an external BoaviztAPI you run.
 
 These are automatically mapped to the `uri` settings of the Boavizta and Ecologits modules in the container configuration,

@@ -6,14 +6,18 @@ environment: local
 image:
   tag: "0.30.0"
 
-# Sidecar dependencies for emissions calculations
+# Dependencies for emissions calculations
 dependencies:
   boaviztapi:
     type: CONTAINER
+    # type: DEPLOYMENT
+    # replicas: 2
     # type: EXTERNAL
     # endpoint: "https://api.boavizta.org/v1/"
   ecologits:
     type: CONTAINER
+    # type: DEPLOYMENT
+    # replicas: 2
     # type: EXTERNAL
     # endpoint: "https://api.ecologits.ai/"
 

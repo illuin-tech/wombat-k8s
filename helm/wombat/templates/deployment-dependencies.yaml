@@ -1,0 +1,41 @@
+{{- range $name, $spec := include "wombat.dependencySpecs" . | fromYaml }}
+{{- $dependency := index $.Values.dependencies $name }}
+{{- if eq $dependency.type "DEPLOYMENT" }}
+{{- $context := dict "root" $ "name" $name }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "wombat.dependencyFullname" $context }}
+  labels:
+    {{- include "wombat.dependencyLabels" $context | nindent 4 }}
+spec:
+  replicas: {{ $dependency.replicas }}
+  selector:
+    matchLabels:
+      {{- include "wombat.dependencySelectorLabels" $context | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "wombat.dependencyLabels" $context | nindent 8 }}
+    spec:
+      containers:
+        {{- include "wombat.dependencyContainer" $context | nindent 8 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "wombat.dependencyFullname" $context }}
+  labels:
+    {{- include "wombat.dependencyLabels" $context | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - port: {{ $spec.port }}
+      targetPort: {{ $name }}
+      protocol: TCP
+      name: {{ $name }}
+  selector:
+    {{- include "wombat.dependencySelectorLabels" $context | nindent 4 }}
+{{- end }}
+{{- end }}

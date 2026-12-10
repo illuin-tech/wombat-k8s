@@ -16,7 +16,7 @@ import {createBasicAuthAnnotations, createBasicAuthSecret} from "./utils/basic-a
 import {compileNativeConfig, compileWorkloadConfig} from "./args/wombat-config";
 import {WorkloadConfig, WorkloadType} from "./args/k8s-config";
 import * as inputs from "@pulumi/kubernetes/types/input";
-import {createDependencyContainers} from "./args/dependencies-config";
+import {createDependencyContainers, createDependencyDeployments} from "./args/dependencies-config";
 
 export class WombatResource extends pulumi.ComponentResource {
     constructor(name: string, args: WombatArgs, opts?: pulumi.ComponentResourceOptions) {
@@ -53,6 +53,7 @@ export class WombatResource extends pulumi.ComponentResource {
         });
 
         const workload: pulumi.CustomResource = this.createWorkload(args, service, selectorLabels, labels);
+        createDependencyDeployments(args, labels);
 
         if (args.ingress)
         {
