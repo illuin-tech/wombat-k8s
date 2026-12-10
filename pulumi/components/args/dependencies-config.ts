@@ -52,6 +52,11 @@ export function createDependencyContainers(depConfig: WombatDependencyConfig): k
                 "uvicorn", "boaviztapi.main:app",
                 "--host", "0.0.0.0",
                 "--port", `${BOAVIZTAPI_PORT}`
+            ],
+            /* Rounds to 1% of its min-max spread instead of 10%: Wombat prorates the lifespan's rounded impacts to every slot */
+            env: [
+                { name: "BOAVIZTA_UNCERTAINTY", value: "1" },
+                { name: "BOAVIZTA_MAX_SIG_FIG", value: "6" }
             ]
         });
     }

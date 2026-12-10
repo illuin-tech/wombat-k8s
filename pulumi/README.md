@@ -193,6 +193,9 @@ Wombat can use either container sidecars or external endpoints for BoaviztAPI an
 * `dependencies.boaviztapi`: `CONTAINER` (defaults to sidecar with BoaviztAPI `2.6.0`) or `EXTERNAL` with `endpoint`.
 * `dependencies.ecologits`: `CONTAINER` (defaults to sidecar with Ecologits `0.0.3`) or `EXTERNAL` with `endpoint`.
 
+The BoaviztAPI sidecar rounds its figures to 1% of their uncertainty range (`BOAVIZTA_UNCERTAINTY=1`,
+`BOAVIZTA_MAX_SIG_FIG=6`) instead of its default 10%: set the same on an external BoaviztAPI you run.
+
 These are automatically mapped to the `uri` settings of the Boavizta and Ecologits modules in the container configuration,
 `wombat.module.settings."tech.illuin.wombat-module.boavizta".uri` and its Ecologits equivalent. Give the modules other
 settings, such as a `proxy-url`, through `config.module.settings`.

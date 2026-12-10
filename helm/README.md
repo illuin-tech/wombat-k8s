@@ -207,6 +207,9 @@ security:
 | `dependencies.ecologits.port` | Sidecar container listening port | `5002` |
 | `dependencies.ecologits.resources` | Resource limits and requests for Ecologits sidecar | Limits: 500m / 512Mi |
 
+The BoaviztAPI sidecar rounds its figures to 1% of their uncertainty range (`BOAVIZTA_UNCERTAINTY=1`,
+`BOAVIZTA_MAX_SIG_FIG=6`) instead of its default 10%: set the same on an external BoaviztAPI you run.
+
 The sidecar or the endpoint becomes the `uri` setting of the Boavizta or Ecologits module, under
 `wombat.module.settings."tech.illuin.wombat-module.boavizta"` and its Ecologits equivalent. Give the modules other
 settings, such as a `proxy-url`, through `configOverrides.wombat.module.settings`.
