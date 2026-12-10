@@ -98,16 +98,18 @@ data:
     {{- end }}
 
     {{- $settings := dict }}
-    {{- if eq .Values.dependencies.boaviztapi.type "CONTAINER" }}
-      {{- $_ := set $settings "tech.illuin.wombat-module.boavizta" (dict "uri" "http://localhost:5001/v1/") }}
-    {{- else if .Values.dependencies.boaviztapi.endpoint }}
-      {{- $_ := set $settings "tech.illuin.wombat-module.boavizta" (dict "uri" .Values.dependencies.boaviztapi.endpoint) }}
-    {{- end }}
-
-    {{- if eq .Values.dependencies.ecologits.type "CONTAINER" }}
-      {{- $_ := set $settings "tech.illuin.wombat-module.ecologits" (dict "uri" "http://localhost:5002/") }}
-    {{- else if .Values.dependencies.ecologits.endpoint }}
-      {{- $_ := set $settings "tech.illuin.wombat-module.ecologits" (dict "uri" .Values.dependencies.ecologits.endpoint) }}
+    {{- range $name, $spec := include "wombat.dependencySpecs" . | fromYaml }}
+      {{- $dependency := index $.Values.dependencies $name }}
+      {{- if eq $dependency.type "CONTAINER" }}
+        {{- $_ := set $settings $spec.module (dict "uri" (printf "http://localhost:%v%s" $spec.port $spec.path)) }}
+      {{- else if eq $dependency.type "DEPLOYMENT" }}
+        {{- $host := include "wombat.dependencyFullname" (dict "root" $ "name" $name) }}
+        {{- $_ := set $settings $spec.module (dict "uri" (printf "http://%s:%v%s" $host $spec.port $spec.path)) }}
+      {{- else if ne $dependency.type "EXTERNAL" }}
+        {{- fail (printf "Unsupported dependencies.%s.type: %s" $name $dependency.type) }}
+      {{- else if $dependency.endpoint }}
+        {{- $_ := set $settings $spec.module (dict "uri" $dependency.endpoint) }}
+      {{- end }}
     {{- end }}
     {{- if $settings }}
       {{- $_ := set $wombat "module" (dict "settings" $settings) }}

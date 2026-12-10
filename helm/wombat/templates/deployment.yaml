@@ -82,49 +82,7 @@ spec:
             - name: extensions
               mountPath: {{ .Values.extensions.mountPath | default "/extensions" }}
             {{- end }}
-        {{- if eq .Values.dependencies.boaviztapi.type "CONTAINER" }}
-        - name: boaviztapi
-          image: "{{ .Values.dependencies.boaviztapi.image.repository }}:{{ .Values.dependencies.boaviztapi.image.tag }}"
-          imagePullPolicy: {{ .Values.dependencies.boaviztapi.image.pullPolicy | default "IfNotPresent" }}
-          ports:
-            - name: boaviztapi
-              containerPort: 5001
-              protocol: TCP
-          args:
-            - "uvicorn"
-            - "boaviztapi.main:app"
-            - "--host"
-            - "0.0.0.0"
-            - "--port"
-            - "5001"
-          # Rounds to 1% of its min-max spread instead of 10%: Wombat prorates the lifespan's rounded impacts to every slot
-          env:
-            - name: BOAVIZTA_UNCERTAINTY
-              value: "1"
-            - name: BOAVIZTA_MAX_SIG_FIG
-              value: "6"
-          resources:
-            {{- toYaml .Values.dependencies.boaviztapi.resources | nindent 12 }}
-        {{- end }}
-        {{- if eq .Values.dependencies.ecologits.type "CONTAINER" }}
-        - name: ecologits
-          image: "{{ .Values.dependencies.ecologits.image.repository }}:{{ .Values.dependencies.ecologits.image.tag }}"
-          imagePullPolicy: {{ .Values.dependencies.ecologits.image.pullPolicy | default "IfNotPresent" }}
-          ports:
-            - name: ecologits
-              containerPort: 5002
-              protocol: TCP
-          args:
-            - "/app/.venv/bin/fastapi"
-            - "run"
-            - "app/main.py"
-            - "--port"
-            - "5002"
-            - "--host"
-            - "0.0.0.0"
-          resources:
-            {{- toYaml .Values.dependencies.ecologits.resources | nindent 12 }}
-        {{- end }}
+        {{- with include "wombat.dependencySidecars" . }}{{ . | trim | nindent 8 }}{{ end }}
         {{- with .Values.sidecars }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

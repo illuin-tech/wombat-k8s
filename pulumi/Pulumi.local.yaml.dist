@@ -23,10 +23,20 @@ config:
     dependencies:
       boaviztapi:
         type: CONTAINER
+        #type: DEPLOYMENT
+        #replicas: 2
+        #resources:
+        #  limits: { cpu: 500m, memory: 512Mi }
+        #  requests: { cpu: 100m, memory: 256Mi }
         #type: EXTERNAL
         #endpoint: "https://api.boavizta.org/v1/"
       ecologits:
         type: CONTAINER
+        #type: DEPLOYMENT
+        #replicas: 2
+        #resources:
+        #  limits: { cpu: 500m, memory: 512Mi }
+        #  requests: { cpu: 100m, memory: 256Mi }
         #type: EXTERNAL
         #endpoint: "https://api.ecologits.ai/"
     config:

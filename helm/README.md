@@ -194,23 +194,26 @@ security:
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `dependencies.boaviztapi.type` | `CONTAINER` (deploy sidecar) or `EXTERNAL` (use remote API) | `CONTAINER` |
+| `dependencies.boaviztapi.type` | `CONTAINER` (sidecar), `DEPLOYMENT` (its own Deployment and Service) or `EXTERNAL` (remote API) | `CONTAINER` |
 | `dependencies.boaviztapi.endpoint` | Remote endpoint URI if `type: EXTERNAL` | `""` |
+| `dependencies.boaviztapi.replicas` | Pods of its Deployment if `type: DEPLOYMENT` | `1` |
 | `dependencies.boaviztapi.image.repository` | Sidecar container image repository | `ghcr.io/boavizta/boaviztapi` |
 | `dependencies.boaviztapi.image.tag` | Sidecar container image tag | `2.6.0` |
 | `dependencies.boaviztapi.port` | Sidecar container listening port | `5001` |
 | `dependencies.boaviztapi.resources` | Resource limits and requests for BoaviztAPI sidecar | Limits: 500m / 512Mi |
-| `dependencies.ecologits.type` | `CONTAINER` (deploy sidecar) or `EXTERNAL` (use remote API) | `CONTAINER` |
+| `dependencies.ecologits.type` | `CONTAINER` (sidecar), `DEPLOYMENT` (its own Deployment and Service) or `EXTERNAL` (remote API) | `CONTAINER` |
 | `dependencies.ecologits.endpoint` | Remote endpoint URI if `type: EXTERNAL` | `""` |
+| `dependencies.ecologits.replicas` | Pods of its Deployment if `type: DEPLOYMENT` | `1` |
 | `dependencies.ecologits.image.repository` | Sidecar container image repository | `ghcr.io/mlco2/ecologits-api` |
 | `dependencies.ecologits.image.tag` | Sidecar container image tag | `0.0.3` |
 | `dependencies.ecologits.port` | Sidecar container listening port | `5002` |
 | `dependencies.ecologits.resources` | Resource limits and requests for Ecologits sidecar | Limits: 500m / 512Mi |
 
-The BoaviztAPI sidecar rounds its figures to 1% of their uncertainty range (`BOAVIZTA_UNCERTAINTY=1`,
+The BoaviztAPI container, sidecar or Deployment, rounds its figures to 1% of their uncertainty range (`BOAVIZTA_UNCERTAINTY=1`,
 `BOAVIZTA_MAX_SIG_FIG=6`) instead of its default 10%: set the same on an external BoaviztAPI you run.
 
-The sidecar or the endpoint becomes the `uri` setting of the Boavizta or Ecologits module, under
+A `DEPLOYMENT` dependency is named `<fullname>-boaviztapi` or `<fullname>-ecologits`, e.g. for an
+`HorizontalPodAutoscaler`. The sidecar, the Service or the endpoint becomes the `uri` setting of the Boavizta or Ecologits module, under
 `wombat.module.settings."tech.illuin.wombat-module.boavizta"` and its Ecologits equivalent. Give the modules other
 settings, such as a `proxy-url`, through `configOverrides.wombat.module.settings`.
 
