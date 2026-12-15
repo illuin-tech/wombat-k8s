@@ -178,6 +178,37 @@ compaction: {}
 #  window: 1h
 #  delay: 1m
 
+# Telemetry of Wombat itself: /q/metrics is always served. otlp also pushes the instance's metrics and logs to an
+# OpenTelemetry (OTLP) endpoint, e.g. from every worker to a backend next to the aggregator. Requires an image supporting it,
+# see https://github.com/illuin-tech/wombat/blob/master/doc/telemetry.md
+telemetry:
+  otlp:
+    enabled: false
+    # One endpoint for both signals (e.g. an OpenTelemetry Collector): the exporter appends /v1/metrics and /v1/logs.
+    # Either this, or both metrics.endpoint and logs.endpoint.
+    endpoint: ""
+    metrics:
+      # e.g. https://<host>/api/v1/otlp for a Prometheus started with --web.enable-otlp-receiver
+      endpoint: ""
+      # How often metrics are pushed, 60s by default
+      exportInterval: ""
+    logs:
+      # e.g. https://<host>/otlp for Loki 3
+      endpoint: ""
+    # http/protobuf by default, or grpc
+    protocol: ""
+    # Sent with every export, as plain text (kept in a Secret) or through an existing Secret containing `headers`, in
+    # the form name=value,name=value. Values cannot contain a comma.
+    headers: {}
+    #  authorization: "Bearer <token>"
+    # Shorthand for an `authorization: Basic …` header
+    basicAuth:
+      username: ""
+      password: ""
+    existingSecret: ""
+    # Added to everything exported, e.g. cluster: paris. The app already adds wombat.mode and, on workers, wombat.worker.id
+    resourceAttributes: {}
+
 # OIDC authentication, the app's oidc profile: see https://github.com/illuin-tech/wombat/blob/master/doc/access-control.md
 security:
   enabled: false

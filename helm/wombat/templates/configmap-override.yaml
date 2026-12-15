@@ -242,6 +242,48 @@ data:
       {{- $_ := set $config "auth" (include "wombat.kebabize" $security.auth | fromYaml) }}
     {{- end }}
 
+    {{- $otlp := (.Values.telemetry | default dict).otlp | default dict }}
+    {{- if $otlp.enabled }}
+      {{- $metrics := $otlp.metrics | default dict }}
+      {{- $logs := $otlp.logs | default dict }}
+      {{- if not (or $otlp.endpoint (and $metrics.endpoint $logs.endpoint)) }}
+        {{- fail "telemetry.otlp.enabled requires telemetry.otlp.endpoint, or both metrics.endpoint and logs.endpoint" }}
+      {{- end }}
+      {{- if and $otlp.protocol (not (has $otlp.protocol (list "http/protobuf" "grpc"))) }}
+        {{- fail (printf "Unsupported telemetry.otlp.protocol: %s" $otlp.protocol) }}
+      {{- end }}
+      {{- $exporter := dict }}
+      {{- if $otlp.endpoint }}{{ $_ := set $exporter "endpoint" $otlp.endpoint }}{{ end }}
+      {{- /* The app sets each signal's protocol to http/protobuf, which a single protocol does not override */}}
+      {{- $metricsExporter := dict }}
+      {{- $logsExporter := dict }}
+      {{- if $otlp.protocol }}
+        {{- $_ := set $exporter "protocol" $otlp.protocol }}
+        {{- $_ := set $metricsExporter "protocol" $otlp.protocol }}
+        {{- $_ := set $logsExporter "protocol" $otlp.protocol }}
+      {{- end }}
+      {{- if $metrics.endpoint }}{{ $_ := set $metricsExporter "endpoint" $metrics.endpoint }}{{ end }}
+      {{- if $logs.endpoint }}{{ $_ := set $logsExporter "endpoint" $logs.endpoint }}{{ end }}
+      {{- if $metricsExporter }}{{ $_ := set $exporter "metrics" $metricsExporter }}{{ end }}
+      {{- if $logsExporter }}{{ $_ := set $exporter "logs" $logsExporter }}{{ end }}
+      {{- /* The headers come from the QUARKUS_OTEL_EXPORTER_OTLP_HEADERS env var set on the workload, see wombat.telemetryEnv */}}
+      {{- $_ := include "wombat.telemetryHeaders" . }}
+      {{- $otel := dict "sdk" (dict "disabled" false) "exporter" (dict "otlp" $exporter) }}
+      {{- if $metrics.exportInterval }}
+        {{- $_ := set $otel "metric" (dict "export" (dict "interval" $metrics.exportInterval)) }}
+      {{- end }}
+      {{- if $otlp.resourceAttributes }}
+        {{- $attributes := list }}
+        {{- range $name, $value := $otlp.resourceAttributes }}
+          {{- $attributes = append $attributes (printf "%s=%s" $name (toString $value)) }}
+        {{- end }}
+        {{- $_ := set $otel "resource" (dict "attributes" (join "," $attributes)) }}
+      {{- end }}
+      {{- $quarkus := $config.quarkus | default dict }}
+      {{- $_ := set $quarkus "otel" $otel }}
+      {{- $_ := set $config "quarkus" $quarkus }}
+    {{- end }}
+
     {{- $merged := mergeOverwrite $config .Values.configOverrides }}
     {{- if ne $merged.persistence.backend.mode $mode }}
       {{- fail "configOverrides.persistence.backend.mode must match persistence.type" }}

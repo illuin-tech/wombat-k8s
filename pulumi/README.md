@@ -230,6 +230,27 @@ pulumi config set --secret --path 'service.persistence.backup.s3.accessKey' <acc
 pulumi config set --secret --path 'service.persistence.backup.s3.secretKey' <secret-key>
 ```
 
+### Telemetry (optional)
+
+Wombat always serves its own metrics on `/q/metrics`. With `telemetry.otlp`, each instance also pushes its metrics and logs to an OpenTelemetry (OTLP) endpoint, with no agent next to it. This is useful in a distributed setup, where the workers push to one backend next to the aggregator. It requires an image supporting it: see the app's [telemetry doc](https://github.com/illuin-tech/wombat/blob/master/doc/telemetry.md).
+
+* `telemetry.otlp.endpoint`: one endpoint for both signals, e.g. an OpenTelemetry Collector. The exporter appends `/v1/metrics` and `/v1/logs` to it.
+* `telemetry.otlp.metrics.endpoint` and `telemetry.otlp.logs.endpoint`: one per signal instead, e.g.:
+  * `https://<host>/api/v1/otlp` for a Prometheus started with `--web.enable-otlp-receiver`;
+  * `https://<host>/otlp` for Loki 3.
+* `telemetry.otlp.metrics.exportInterval`: `60s` by default.
+* `telemetry.otlp.protocol`: `http/protobuf` by default, or `grpc`.
+* `telemetry.otlp.basicAuth` (`username`, `password`) or `telemetry.otlp.headers`: sent with every export. They are kept in the config Secret, and their values cannot contain a comma.
+* `telemetry.otlp.resourceAttributes`: added to everything exported, e.g. `{cluster: paris}`. The app already adds `wombat.mode` and, on workers, `wombat.worker.id`.
+* `telemetry.otlp.enabled`: `true` once `otlp` is set.
+
+```bash
+pulumi config set --path 'service.telemetry.otlp.metrics.endpoint' https://telemetry.example.com/api/v1/otlp
+pulumi config set --path 'service.telemetry.otlp.logs.endpoint' https://telemetry.example.com/otlp
+pulumi config set --path 'service.telemetry.otlp.basicAuth.username' wombat
+pulumi config set --secret --path 'service.telemetry.otlp.basicAuth.password' <password>
+```
+
 ### Other Useful Settings
 
 * `container.imageVersion`: the `wombat` image tag to deploy.
