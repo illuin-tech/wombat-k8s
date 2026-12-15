@@ -14,5 +14,6 @@ export interface MonitoredEnvironmentAsset {
 
 export interface MonitoredEnvironment {
     id?: string;
+    workspace?: string;
     assets: MonitoredEnvironmentAsset[];
 }

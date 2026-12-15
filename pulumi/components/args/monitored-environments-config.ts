@@ -9,6 +9,7 @@ export function createMonitoredEnvironmentsConf(args: WombatArgs): ConfGroup {
             envId,
             {
                 id: env.id || envId,
+                ...(env.workspace != null && {workspace: env.workspace}),
                 assets: env.assets.map((asset: MonitoredEnvironmentAsset) => ({
                     ...kebabize(asset),
                     "environment-id": envId,
