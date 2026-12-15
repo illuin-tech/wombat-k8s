@@ -139,6 +139,48 @@ Passes the app the database KEKs and the Vault credentials, validated in configm
 {{- end }}
 
 {{/*
+Passes the app the headers of its OTLP export, kept in a Secret: validated in configmap-override.yaml
+*/}}
+{{- define "wombat.telemetryEnv" -}}
+{{- $otlp := (.Values.telemetry | default dict).otlp | default dict }}
+{{- if and $otlp.enabled (or $otlp.existingSecret (include "wombat.telemetryHeaders" .)) }}
+- name: QUARKUS_OTEL_EXPORTER_OTLP_HEADERS
+  valueFrom:
+    secretKeyRef:
+      name: {{ $otlp.existingSecret | default (printf "%s-telemetry" (include "wombat.fullname" .)) | quote }}
+      key: headers
+{{- end }}
+{{- end }}
+
+{{/*
+The headers of the OTLP export in Quarkus' name=value,name=value form, with the basic auth as an authorization header
+*/}}
+{{- define "wombat.telemetryHeaders" -}}
+{{- $otlp := (.Values.telemetry | default dict).otlp | default dict }}
+{{- $headers := deepCopy ($otlp.headers | default dict) }}
+{{- $basicAuth := $otlp.basicAuth | default dict }}
+{{- if or $basicAuth.username $basicAuth.password }}
+{{- if not (and $basicAuth.username $basicAuth.password) }}
+{{- fail "telemetry.otlp.basicAuth requires username and password" }}
+{{- end }}
+{{- range $name, $_ := $headers }}
+{{- if eq (lower $name) "authorization" }}
+{{- fail "telemetry.otlp.basicAuth and an authorization header cannot both be set" }}
+{{- end }}
+{{- end }}
+{{- $_ := set $headers "authorization" (printf "Basic %s" (printf "%s:%s" $basicAuth.username $basicAuth.password | b64enc)) }}
+{{- end }}
+{{- $entries := list }}
+{{- range $name, $value := $headers }}
+{{- if contains "," (toString $value) }}
+{{- fail (printf "telemetry.otlp.headers.%s cannot contain a comma" $name) }}
+{{- end }}
+{{- $entries = append $entries (printf "%s=%s" $name (toString $value)) }}
+{{- end }}
+{{- join "," $entries }}
+{{- end }}
+
+{{/*
 Mounts the app's secret directory (provisioned and existing Secrets) and Vault's CA
 */}}
 {{- define "wombat.secretsVolumeMounts" -}}

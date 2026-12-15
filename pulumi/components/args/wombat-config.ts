@@ -6,6 +6,7 @@ import {NodeModeConfigCompiler} from "./node-mode-config";
 import {UiConfigCompiler} from "./ui-config";
 import {SecretsConfigCompiler} from "./secrets-config";
 import {SecurityConfigCompiler} from "./security-config";
+import {TelemetryConfigCompiler} from "./telemetry-config";
 import {PersistenceMode} from "./persistence-args";
 import {WorkloadType, WorkloadConfig} from "./k8s-config";
 
@@ -21,6 +22,7 @@ export function compileNativeConfig(args: WombatArgs): AppPackage {
         new UiConfigCompiler(),
         new SecretsConfigCompiler(),
         new SecurityConfigCompiler(),
+        new TelemetryConfigCompiler(),
     ]
 
     /* Apply dynamic mutations to the quarkus configuration */

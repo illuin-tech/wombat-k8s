@@ -11,6 +11,7 @@ import {WombatDependencyConfig} from "./dependencies-args";
 import {ExtensionsConfig} from "./extensions-args";
 import {SecurityConfig} from "./security-args";
 import {NodeModeProfile} from "./node-mode-args";
+import {TelemetryConfig} from "./telemetry-args";
 import * as inputs from "@pulumi/kubernetes/types/input";
 
 export interface UiConfig {
@@ -58,6 +59,8 @@ export interface WombatArgs {
     ui?: UiConfig;
     dependencies: WombatDependencyConfig;
     extensions?: ExtensionsConfig;
+    /** Optional: pushes Wombat's own metrics and logs over OTLP. `/q/metrics` is served either way. */
+    telemetry?: TelemetryConfig;
     container: {
         imageVersion: pulumi.Input<string>;
         pullSecret?: PullSecretConfig;

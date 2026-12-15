@@ -55,6 +55,7 @@ spec:
               value: /monitored/monitored-environments.yaml
             {{- include "wombat.oidcEnv" . | nindent 12 }}
             {{- with include "wombat.secretsEnv" . }}{{ . | trim | nindent 12 }}{{ end }}
+            {{- with include "wombat.telemetryEnv" . }}{{ . | trim | nindent 12 }}{{ end }}
             {{- if and (eq .Values.persistence.type "POSTGRESQL") .Values.persistence.postgresql.existingSecret }}
             - name: POSTGRESQL_PASSWORD
               valueFrom:

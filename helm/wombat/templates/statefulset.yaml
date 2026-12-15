@@ -56,6 +56,7 @@ spec:
               value: /monitored/monitored-environments.yaml
             {{- include "wombat.oidcEnv" . | nindent 12 }}
             {{- with include "wombat.secretsEnv" . }}{{ . | trim | nindent 12 }}{{ end }}
+            {{- with include "wombat.telemetryEnv" . }}{{ . | trim | nindent 12 }}{{ end }}
             {{- if and .Values.persistence.backup.enabled (or .Values.persistence.backup.s3.existingSecret .Values.persistence.backup.s3.accessKey) }}
             - name: WOMBAT_BACKUP_S3_ACCESS_KEY
               valueFrom:

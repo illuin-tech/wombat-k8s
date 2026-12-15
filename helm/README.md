@@ -332,6 +332,25 @@ The app keeps a resolved secret in memory for `secrets.cache.ttl` (its default: 
 
 Each environment holds a list of `assets`. An asset has a `type` and an `id`, and the properties of its module, as documented in [the `wombat-core` modules](https://github.com/illuin-tech/wombat-core/tree/master/doc/module). Write them in kebab-case, exactly as in the app's environments file (e.g. `instance-type`, not `instanceType`): the app drops the keys it doesn't know. A `tech.illuin.wombat-module.kubernetes-api` asset names its kubeconfig in `auth.key` (`auth.type: kubeconfig`), a key of `secrets.provisioned`. See the commented sample in `values-local.yaml.dist`.
 
+### Telemetry (optional)
+
+Wombat always serves its own metrics on `/q/metrics`. With `telemetry.otlp.enabled`, each instance also pushes its metrics and logs to an OpenTelemetry (OTLP) endpoint, with no agent next to it. This is useful in a distributed setup, where the workers push to one backend next to the aggregator. It requires an image supporting it: see the app's [telemetry doc](https://github.com/illuin-tech/wombat/blob/master/doc/telemetry.md).
+
+| Parameter | Description | Default |
+|-----------|-------------|---------|
+| `telemetry.otlp.enabled` | Push metrics and logs over OTLP | `false` |
+| `telemetry.otlp.endpoint` | One endpoint for both signals (the exporter appends `/v1/metrics` and `/v1/logs`) | `""` |
+| `telemetry.otlp.metrics.endpoint` | Metrics only, e.g. `https://<host>/api/v1/otlp` for Prometheus' OTLP receiver | `""` |
+| `telemetry.otlp.metrics.exportInterval` | How often metrics are pushed | `""` (60s) |
+| `telemetry.otlp.logs.endpoint` | Logs only, e.g. `https://<host>/otlp` for Loki 3 | `""` |
+| `telemetry.otlp.protocol` | `http/protobuf` or `grpc` | `""` (`http/protobuf`) |
+| `telemetry.otlp.headers` | Headers sent with every export, kept in the `-telemetry` Secret; values cannot contain a comma | `{}` |
+| `telemetry.otlp.basicAuth.username` / `.password` | Shorthand for an `authorization: Basic …` header | `""` |
+| `telemetry.otlp.existingSecret` | Existing Secret holding `headers` (`name=value,name=value`), instead of `headers` and `basicAuth` | `""` |
+| `telemetry.otlp.resourceAttributes` | Added to everything exported, e.g. `cluster: paris`; the app already adds `wombat.mode` and `wombat.worker.id` | `{}` |
+
+Either `endpoint`, or both `metrics.endpoint` and `logs.endpoint`, is required.
+
 ### Node Placement & Scheduling
 
 | Parameter | Description | Default |
