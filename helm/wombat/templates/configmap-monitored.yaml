@@ -15,6 +15,9 @@ data:
         {{- $assets = append $assets $rewritten }}
       {{- end }}
       {{- $envObj := dict "id" ($env.id | default $envId) "assets" $assets }}
+      {{- if $env.workspace }}
+        {{- $_ := set $envObj "workspace" $env.workspace }}
+      {{- end }}
       {{- $_ := set $environments $envId $envObj }}
     {{- end }}
     {{- $output := dict "environments" $environments }}
