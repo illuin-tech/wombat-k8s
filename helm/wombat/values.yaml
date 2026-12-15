@@ -5,8 +5,8 @@
 image:
   repository: illuin/wombat
   pullPolicy: IfNotPresent
-  # Overrides the image tag whose default is the chart appVersion.
-  tag: ""
+  # Wombat image tag; the chart appVersion when empty
+  tag: "0.36.0"
 
 imagePullSecrets: []
 nameOverride: ""

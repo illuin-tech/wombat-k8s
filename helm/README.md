@@ -42,7 +42,7 @@ The following table lists the configurable parameters of the Wombat chart and th
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | `image.repository` | Wombat image repository | `illuin/wombat` |
-| `image.tag` | Wombat image tag (defaults to `Chart.appVersion`) | `""` |
+| `image.tag` | Wombat image tag (`Chart.appVersion` when empty) | `0.36.0` |
 | `image.pullPolicy` | Image pull policy | `IfNotPresent` |
 | `imagePullSecrets` | Secrets for pulling images from private registries | `[]` |
 | `nameOverride` | Override the chart name | `""` |
