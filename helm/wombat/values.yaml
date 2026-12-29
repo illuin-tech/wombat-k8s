@@ -130,6 +130,7 @@ dependencies:
   boaviztapi:
     type: CONTAINER # CONTAINER, DEPLOYMENT or EXTERNAL
     endpoint: ""
+    defaultLocation: ""
     # Pods of its Deployment, with type DEPLOYMENT
     replicas: 1
     image:
@@ -147,6 +148,7 @@ dependencies:
   ecologits:
     type: CONTAINER # CONTAINER, DEPLOYMENT or EXTERNAL
     endpoint: ""
+    defaultLocation: ""
     # Pods of its Deployment, with type DEPLOYMENT
     replicas: 1
     image:

@@ -56,6 +56,8 @@ export class DependenciesConfigCompiler implements AppConfigCompiler {
             const module: string = DEPENDENCIES[name].module;
             settings[module] = settings[module] || {};
             settings[module].uri = dependencyUri(name, args.dependencies[name], args.environment);
+            if (args.dependencies[name].defaultLocation)
+                settings[module]["default-location"] = args.dependencies[name].defaultLocation;
         }
 
         return { config: config };

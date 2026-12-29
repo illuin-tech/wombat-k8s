@@ -9,6 +9,7 @@ export enum DependencyMode {
 
 interface DependencyBase {
     type: DependencyMode
+    defaultLocation?: pulumi.Input<string>;
 }
 
 export interface ExternalDependency extends DependencyBase {
