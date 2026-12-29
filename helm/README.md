@@ -196,6 +196,7 @@ security:
 |-----------|-------------|---------|
 | `dependencies.boaviztapi.type` | `CONTAINER` (sidecar), `DEPLOYMENT` (its own Deployment and Service) or `EXTERNAL` (remote API) | `CONTAINER` |
 | `dependencies.boaviztapi.endpoint` | Remote endpoint URI if `type: EXTERNAL` | `""` |
+| `dependencies.boaviztapi.defaultLocation` | Location assumed for the servers located in the world (`XXX`): an ISO 3166-1 alpha-3 code, or `EEE` for Europe | `""` (the world average) |
 | `dependencies.boaviztapi.replicas` | Pods of its Deployment if `type: DEPLOYMENT` | `1` |
 | `dependencies.boaviztapi.image.repository` | Sidecar container image repository | `ghcr.io/boavizta/boaviztapi` |
 | `dependencies.boaviztapi.image.tag` | Sidecar container image tag | `2.6.0` |
@@ -203,6 +204,7 @@ security:
 | `dependencies.boaviztapi.resources` | Resource limits and requests for BoaviztAPI sidecar | Limits: 500m / 512Mi |
 | `dependencies.ecologits.type` | `CONTAINER` (sidecar), `DEPLOYMENT` (its own Deployment and Service) or `EXTERNAL` (remote API) | `CONTAINER` |
 | `dependencies.ecologits.endpoint` | Remote endpoint URI if `type: EXTERNAL` | `""` |
+| `dependencies.ecologits.defaultLocation` | Location assumed for the LLM services located in the world (`XXX`): an ISO 3166-1 alpha-3 code, or `EEE` for Europe | `""` (the world average) |
 | `dependencies.ecologits.replicas` | Pods of its Deployment if `type: DEPLOYMENT` | `1` |
 | `dependencies.ecologits.image.repository` | Sidecar container image repository | `ghcr.io/mlco2/ecologits-api` |
 | `dependencies.ecologits.image.tag` | Sidecar container image tag | `0.0.3` |
@@ -213,8 +215,9 @@ The BoaviztAPI container, sidecar or Deployment, rounds its figures to 1% of the
 `BOAVIZTA_MAX_SIG_FIG=6`) instead of its default 10%: set the same on an external BoaviztAPI you run.
 
 A `DEPLOYMENT` dependency is named `<fullname>-boaviztapi` or `<fullname>-ecologits`, e.g. for an
-`HorizontalPodAutoscaler`. The sidecar, the Service or the endpoint becomes the `uri` setting of the Boavizta or Ecologits module, under
-`wombat.module.settings."tech.illuin.wombat-module.boavizta"` and its Ecologits equivalent. Give the modules other
+`HorizontalPodAutoscaler`. The sidecar, the Service or the endpoint becomes the `uri` setting of the Boavizta or Ecologits module, and
+`defaultLocation` its `default-location` setting, under `wombat.module.settings."tech.illuin.wombat-module.boavizta"` and its Ecologits
+equivalent. Give the modules other
 settings, such as a `proxy-url`, through `configOverrides.wombat.module.settings`.
 
 ### Application Configuration

@@ -100,15 +100,22 @@ data:
     {{- $settings := dict }}
     {{- range $name, $spec := include "wombat.dependencySpecs" . | fromYaml }}
       {{- $dependency := index $.Values.dependencies $name }}
+      {{- $moduleSettings := dict }}
       {{- if eq $dependency.type "CONTAINER" }}
-        {{- $_ := set $settings $spec.module (dict "uri" (printf "http://localhost:%v%s" $spec.port $spec.path)) }}
+        {{- $_ := set $moduleSettings "uri" (printf "http://localhost:%v%s" $spec.port $spec.path) }}
       {{- else if eq $dependency.type "DEPLOYMENT" }}
         {{- $host := include "wombat.dependencyFullname" (dict "root" $ "name" $name) }}
-        {{- $_ := set $settings $spec.module (dict "uri" (printf "http://%s:%v%s" $host $spec.port $spec.path)) }}
+        {{- $_ := set $moduleSettings "uri" (printf "http://%s:%v%s" $host $spec.port $spec.path) }}
       {{- else if ne $dependency.type "EXTERNAL" }}
         {{- fail (printf "Unsupported dependencies.%s.type: %s" $name $dependency.type) }}
       {{- else if $dependency.endpoint }}
-        {{- $_ := set $settings $spec.module (dict "uri" $dependency.endpoint) }}
+        {{- $_ := set $moduleSettings "uri" $dependency.endpoint }}
+      {{- end }}
+      {{- if $dependency.defaultLocation }}
+        {{- $_ := set $moduleSettings "default-location" $dependency.defaultLocation }}
+      {{- end }}
+      {{- if $moduleSettings }}
+        {{- $_ := set $settings $spec.module $moduleSettings }}
       {{- end }}
     {{- end }}
     {{- if $settings }}

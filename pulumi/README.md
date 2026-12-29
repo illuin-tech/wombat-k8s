@@ -196,12 +196,14 @@ Wombat runs BoaviztAPI and Ecologits as sidecars, as their own Deployments, or r
 * `CONTAINER` and `DEPLOYMENT` take an optional `imageOverride`, `tagOverride` and `resources` (K8S `limits` and
   `requests`, none by default). `DEPLOYMENT` takes `replicas` (`1` by
   default), and its Service is `wombat-service-<dependency>-<environment>`, e.g. for an `HorizontalPodAutoscaler`.
+* Both take an optional `defaultLocation`, the location the module assumes for the assets located in the world (`XXX`):
+  an ISO 3166-1 alpha-3 code, or `EEE` for Europe. Without it, those assets get the world average electricity mix.
 
 The BoaviztAPI container, sidecar or Deployment, rounds its figures to 1% of their uncertainty range (`BOAVIZTA_UNCERTAINTY=1`,
 `BOAVIZTA_MAX_SIG_FIG=6`) instead of its default 10%: set the same on an external BoaviztAPI you run.
 
-These are automatically mapped to the `uri` settings of the Boavizta and Ecologits modules in the container configuration,
-`wombat.module.settings."tech.illuin.wombat-module.boavizta".uri` and its Ecologits equivalent. Give the modules other
+These are automatically mapped to the `uri` (and `default-location`) settings of the Boavizta and Ecologits modules in the
+container configuration, `wombat.module.settings."tech.illuin.wombat-module.boavizta".uri` and its Ecologits equivalent. Give the modules other
 settings, such as a `proxy-url`, through `config.module.settings`.
 
 ### Persistence
